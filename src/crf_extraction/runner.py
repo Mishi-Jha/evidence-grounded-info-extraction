@@ -161,10 +161,23 @@ class Scorer:
     def cross_fitted(self, validated: bool = True):
         return cross_fitted_thresholds(self._mean_score(validated), len(self.notes), THRESHOLD_GRID)
 
+    def _control(self, config: PostprocessConfig) -> Report:
+        """Same post-processing applied to empty predictions: what works without a model."""
+        blank = [
+            NotePrediction(
+                document_id=n.document_id,
+                predictions=[ItemPrediction(item=i.name) for i in self.items],
+            )
+            for n in self.notes
+        ]
+        return Scorer(self.notes, blank, self.items, self.view).report(config)
+
     def ablation(self) -> dict[str, Report]:
         """Effect of each post-processing stage, with cross-fitted (unbiased) thresholds."""
         off = PostprocessConfig(validate_predictions=False)
-        rows = {"raw model output": self.report(off)}
+        rows = {"control: all unknown": self._control(off)}
+        rows["control: vital rules, no LLM"] = self._control(PostprocessConfig())
+        rows["raw model output"] = self.report(off)
         if not any(p.probabilities for n in self.raw for p in n.predictions):
             return rows  # baseline: no probabilities or evidence to post-process
         rows["+ validation"] = self.report(PostprocessConfig())

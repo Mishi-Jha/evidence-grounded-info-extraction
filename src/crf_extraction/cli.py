@@ -72,9 +72,14 @@ def main(argv: list[str] | None = None) -> int:
         extractor = build_extractor(config, items, train)
         start = time.perf_counter()
 
+        last = start
+
         def progress(n: int) -> None:
-            if n % 100 == 0:
-                print(f"{n} items, {(time.perf_counter() - start) / n:.2f} s/item", flush=True)
+            nonlocal last
+            now = time.perf_counter()
+            if now - last >= 30:
+                last = now
+                print(f"{n} items, {(now - start) / n:.2f} s/item", flush=True)
 
         written = store.run(extractor, notes, progress)
         print(f"wrote {written} predictions in {time.perf_counter() - start:.0f} s to {store.path}")

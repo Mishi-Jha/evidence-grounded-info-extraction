@@ -67,6 +67,10 @@ def test_postprocessing_stages_improve_the_scripted_run(tmp_path, extractor):
     store.run(extractor, NOTES)
     scorer = Scorer(NOTES, store.predictions(NOTES, ITEMS), ITEMS)
     rows = scorer.ablation()
+    # The rules alone recover heart rate but not SpO2.
+    control = rows["control: vital rules, no LLM"]
+    assert rows["control: all unknown"].known_f1 == 0
+    assert control.by_kind["categorical"]["f1"] == 1 and control.by_kind["measurement"]["f1"] == 0
     assert rows["raw model output"].macro_f1 < rows["+ validation"].macro_f1
     assert scorer.report(PostprocessConfig(threshold=0.7)).macro_f1 == 1
     assert scorer.tune() == 0.9
