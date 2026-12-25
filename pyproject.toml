@@ -38,3 +38,6 @@ markers = [
   "data: needs the downloaded shared-task data (run `crf download`)",
   "model: loads a real Hugging Face model (slow)",
 ]
+
+[tool.setuptools.package-data]
+"crf_extraction.retrieval" = ["knowledge.yaml"]

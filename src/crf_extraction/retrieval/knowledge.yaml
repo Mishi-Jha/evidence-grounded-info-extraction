@@ -1,0 +1,141 @@
+# Per-item knowledge used for retrieval and prompting.
+#   q:    what the item asks (goes into the dense query and the LLM prompt)
+#   cues: English + Italian surface forms, lower-case, accent-free. A cue must start at a
+#         word boundary; a trailing * matches any word ending.
+# Written from general clinical vocabulary and the train notes. Not tuned on development
+# or test results. Disclosure: the author had seen three development notes and the list of
+# distinct label strings while exploring the data; cues traceable to those were removed.
+chronic pulmonary disease: {q: "Chronic lung disease such as COPD, asthma, emphysema or pulmonary fibrosis", cues: [copd, bpco, asthma*, asma*, emphysema*, enfisema*, pulmonary fibrosis, fibrosi polmonare, bronchiect*, bronchiettas*, chronic bronchitis, bronchite cronica, osas, pneumopat*, interstitial lung]}
+chronic respiratory failure: {q: "Chronic respiratory failure, long-term home oxygen therapy", cues: [chronic respiratory failure, chronic respiratory insufficiency, insufficienza respiratoria cronica, irc in o2, home oxygen, ossigenoterapia domiciliare, o2 terapia, otlt, o2-ltot, ltot, home o2]}
+chronic cardiac failure: {q: "Chronic heart failure", cues: [heart failure, cardiac failure, scompenso cardiac*, scompenso, chf, insufficienza cardiaca, cardiomyopath*, cardiomiopat*, cardiopatia dilatativa, reduced ef, fe ridotta]}
+chronic renal failure: {q: "Chronic kidney disease or chronic renal failure", cues: [ckd, chronic kidney, chronic renal, renal failure, renal insufficiency, kidney failure, irc, insufficienza renale, nephropath*, nefropat*]}
+chronic metabolic failure: {q: "Chronic metabolic disease such as diabetes mellitus or thyroid disease", cues: [diabet*, dm2, dm, dmt2, iddm, niddm, metformin*, insulin*, hypothyroid*, ipotiroid*, hyperthyroid*, ipertiroid*, thyroid*, tiroid*, metabolic*, dismetabol*, obes*, dyslipid*, dislipid*]}
+chronic rheumatologic disease: {q: "Chronic rheumatologic or autoimmune disease such as rheumatoid arthritis or lupus", cues: [rheumat*, reumat*, lupus, les, polymyalgia, polimialgia, arthritis, artrite, sclerodermia, scleroderma, connective tissue, connettivite, vasculitis, vasculite, gout, gotta, sjogren, spondyl*, spondilit*]}
+active neoplasia: {q: "Active cancer or malignancy; previous treated cancer in remission is not active", cues: [cancer, neoplas*, tumor*, tumour*, carcinom*, metasta*, k, ca, lymphom*, linfom*, leukem*, leucemi*, myelom*, mielom*, melanom*, chemotherap*, chemioterap*, oncolog*, adenocarcinom*]}
+chronic dialysis: {q: "Chronic dialysis treatment", cues: [dialy*, dialis*, hemodialy*, haemodialy*, emodialis*]}
+duration of the patient's consciousness recovery: {q: "How long the patient took to recover consciousness: short (quick, spontaneous) or long", cues: [recover*, ripresa, postictal, post-ictal, postcritic*, post-critic*, rapid recovery, pronta ripresa, regained]}
+duration of the patient's unconsciousness: {q: "How long the loss of consciousness lasted: short (seconds, brief) or long", cues: [loss of consciousness, perdita di coscienza, pdc, loc, tloc, unconscious*, syncop*, sincop*, fainted, svenut*, passed out]}
+first episod of epilepsy: {q: "This is the patient's first ever epileptic seizure", cues: [first seizure, first episode, first epileptic, primo episodio, prima crisi]}
+known history of epilepsy: {q: "Epilepsy already known before this visit", cues: [epilep*, epiless*, history of seizure*, antiepileptic, antiepilettic*]}
+history of allergy: {q: "Any known allergy; 'no known allergies' means n", cues: [allerg*, nkda, intoleran*, intolleran*]}
+history of recent trauma: {q: "Recent trauma, fall, accident or injury", cues: [trauma*, fall, fell, fallen, falls, cadut*, caduta, accident*, incident*, fractur*, frattur*, injur*, contus*]}
+pregnancy: {q: "Patient is pregnant", cues: [pregnan*, gravid*, gestation*, amenorrh*, weeks gestation, beta hcg, bhcg]}
+history of drug abuse: {q: "Abuse of recreational drugs", cues: [drug abuse, drug addict*, substance abuse, cocain*, heroin*, eroina, cannab*, thc, tossicodipend*, abuso di sostanze, methadone, metadone, narcotic*]}
+history of alcohol abuse: {q: "Alcohol abuse or alcoholism", cues: [alcohol*, alcol*, etil*, ethyl*, ethanol, potus, drinker, bevitore, cirrosi esotossica]}
+anticoagulants or antiplatelet drug therapy: {q: "Therapy with anticoagulants or antiplatelets such as warfarin, DOACs, heparin, aspirin, clopidogrel", cues: [warfarin*, coumadin, sintrom, acenocumarol*, apixaban, eliquis, rivaroxaban, xarelto, dabigatran, pradaxa, edoxaban, lixiana, asa, aspirin*, cardioasa, cardioaspirin*, clopidogrel, plavix, ticagrelor, brilique, prasugrel, ticlopidin*, heparin*, eparin*, enoxaparin*, clexane, inhixa, fondaparinux, arixtra, tao, nao, noac, doac, anticoag*, anti-coag*, antiplatelet*, antiaggreg*, dapt]}
+presence of prodromal symptoms: {q: "Warning symptoms before the episode, such as nausea, sweating, dizziness, visual blurring", cues: [prodrom*, preceded by, preceduto da, precedut*, warning symptom*, aura, before the episode]}
+compliance with antiepileptic therapy: {q: "Patient takes the antiepileptic drugs as prescribed", cues: [antiepileptic, antiepilettic*, compliance, complian*, adheren*, aderenza, seizure medication, levetiracetam, keppra, valpro*, depakin]}
+tloc during effort: {q: "Loss of consciousness occurred during physical effort", cues: [during effort, during exercise, on exertion, exertion*, sotto sforzo, durante sforzo, da sforzo]}
+tloc while supine: {q: "Loss of consciousness occurred while lying down", cues: [supine, supin*, lying down, in bed, while lying, a letto, clinostat*, sdraiat*]}
+antiepileptic therapy already in place: {q: "Patient was already taking antiepileptic drugs before this visit", cues: [antiepileptic, antiepilettic*, anticonvuls*, levetiracetam, keppra, valpro*, depakin, carbamazepin*, tegretol, lamotrigin*, phenobarbital, fenobarbital*, gardenale, lacosamide, vimpat, topiramat*, phenytoin, fenitoina, seizure*, crisi, epilep*, epiless*]}
+"drowsiness, confusion, disorientation as postcritical state": {q: "Drowsiness, confusion or disorientation after a seizure", cues: [postcritic*, post-critic*, postictal, post-ictal, drows*, sopor*, confus*, disorient*, somnolen*, sonnolen*]}
+stiffness during the episode: {q: "Body stiffness or rigidity during the episode of loss of consciousness", cues: [stiff*, rigid*, rigor, hyperton*, iperton*, tonic]}
+drooling during the episode: {q: "Drooling or foaming at the mouth during the episode", cues: [drool*, foam*, scialorr*, sialorr*, bava, schiuma, saliva*]}
+tonic-clonic seizures: {q: "Tonic-clonic (generalised) seizures", cues: [tonic-clonic, tonic clonic, tonico-clonic*, tonico clonic*, clonic, clonie, clonic*, convuls*, grand mal, seizure*]}
+poly-pharmacological therapy: {q: "Patient takes many regular drugs (about four or more)", cues: [therapy, terapia, td, medication*, home therapy, mg, tablet*, cp, cpr, polypharm*, politerap*, farmaci]}
+pale skin during the episode: {q: "Pallor during the episode", cues: [pale, pallor, pallid*, pallore]}
+eye deviation during the episode: {q: "Eye or gaze deviation during the episode", cues: [gaze, eye deviation, deviation of the eyes, deviazione, sguardo, eyes rolled, revulsion*, oculogyr*]}
+diffuse vascular disease: {q: "Vascular disease of the arteries, such as peripheral artery disease, carotid stenosis, cerebral vasculopathy, aneurysm", cues: [vascul*, vasculopat*, aocp, aop, pad, peripheral arter*, arteriopat*, carotid*, atheroma*, ateroma*, aneurysm*, aneurism*, claudicat*, bypass, stroke, ictus, tia]}
+neuropsychiatric disorders: {q: "Neurological or psychiatric disorder such as depression, anxiety, psychosis, cognitive impairment", cues: [psychiatr*, psichiatr*, depress*, anxi*, ansi*, psycho*, psicos*, schizo*, bipolar*, cognitive*, cognitiv*, xanax, delirium, dement*, demenz*, antidepress*, quetiapin*, sertralin*]}
+presence of pacemaker: {q: "Patient has a pacemaker", cues: [pacemaker, pace-maker, pace maker, pmk, paced]}
+presence of defibrillator: {q: "Patient has an implanted defibrillator (ICD)", cues: [defibrillator*, defibrillatore, icd, aicd, crt-d]}
+cardio-pulmonary resuscitation: {q: "Cardiopulmonary resuscitation was performed", cues: [cpr, resuscitat*, rianimazione cardio*, rcp, massaggio cardiaco, chest compression*, rosc, cardiac arrest, arresto cardiac*]}
+antihypertensive therapy: {q: "Therapy with blood-pressure drugs such as ACE inhibitors, sartans, beta-blockers, calcium blockers, diuretics", cues: [antihypertens*, antiipertens*, anti-hypertens*, ramipril*, enalapril*, perindopril*, lisinopril*, zofenopril*, valsartan, olmesartan, losartan, telmisartan, irbesartan, candesartan, micardis, amlodipin*, lercanidipin*, nifedipin*, bisoprolol*, congescor, metoprolol*, seloken, atenolol*, nebivolol*, carvedilol*, doxazosin*, cardura, furosemid*, lasix, hydrochlorothiazid*, idroclorotiazid*, triatec, norvasc, clonidin*, catapresan, sartan*, ace inhibitor*, ace-inib*, beta blocker*, betablocc*, iperten]}
+cardiovascular diseases: {q: "Cardiovascular disease, including arterial hypertension, ischaemic heart disease, atrial fibrillation", cues: [hypertens*, ipertens*, ipertes*, cardiovasc*, cardiopat*, heart disease, ischemic, ischaemic, ischemic*, cad, ima, stemi, nstemi, myocardial infarct*, infart*, atrial fib*, fibrillazione atriale, fa, af, afib, bypass, ptca, stent, valv*, angina, coronar*, heart failure, scompenso]}
+neurodegenerative diseases: {q: "Neurodegenerative disease such as Alzheimer, Parkinson, ALS, senile dementia", cues: [alzheimer*, parkinson*, neurodegen*, sla, als, amyotrophic, dement*, demenz*, huntington, multiple sclerosis, sclerosi multipla]}
+peripheral neuropathy: {q: "Peripheral neuropathy", cues: [neuropath*, neuropat*, polyneurop*, polineurop*, guillain*]}
+immunosuppression: {q: "Immunosuppressed patient, by disease or by drugs such as chemotherapy or long-term steroids", cues: [immunosupp*, immunodepress*, immunocomprom*, hiv, aids, transplant*, trapiant*, chemotherap*, chemioterap*, methotrexate, metotrexato, azathioprin*, azatioprin*, cyclosporin*, ciclosporin*, tacrolimus, mycophenolate, micofenolato]}
+palliative care: {q: "Patient receives palliative or end-of-life care", cues: [palliat*, hospice, end of life, end-of-life, fine vita, terminal*, comfort care]}
+"situation description, like coughing, prolonged periods of straining, sudden abdominal pain, phlebotomy": {q: "A trigger situation preceded the loss of consciousness: coughing, straining, urination, sudden pain, blood draw", cues: [cough*, tosse, straining, ponzamento, defecat*, defecaz*, micturit*, minzione, urinat*, phlebotomy, prelievo, standing up, on standing, after eating, vagal, vagale, vaso-vagal, vasovagal*]}
+problematic family context: {q: "Difficult family or home situation, or lack of support at home", cues: [family context, family situation, difficult* home, contesto familiare, caregiver*, social worker, assistente sociale, conflict*, non gestibile, unable to manage]}
+need but absence of a caregiver: {q: "Patient needs a caregiver but does not have one", cues: [caregiver*, care giver*, badante, carer, no assistance, assistenza, not self-sufficient, non autosufficient*]}
+homelessness: {q: "Patient is homeless", cues: [homeless*, senza fissa dimora, sfd, senzatetto, no fixed abode, shelter, dormitorio]}
+living alone: {q: "Patient lives alone; living with relatives, or in a nursing home, means n", cues: [lives alone, living alone, vive sol*, vive da sol*, lives with, vive con, abita con, abita sol*, cohabit*, nursing home, rsa, casa di riposo, resident*]}
+level of autonomy (mobility): {q: "How the patient moves: independently, with aids (cane, walker), with physical assistance, or bedridden", cues: [walk*, wheelchair, carrozzina, bedridden, allettat*, deambul*, cammina, ambulat*, cane, walker, deambulatore, autonom*, self-sufficient, autosufficient*, independent*, mobiliz*, crutch*, stampell*, bed-bound]}
+level of consciousness: {q: "AVPU scale: A = alert, V = responds to voice, P = responds to pain", cues: [alert, awake, conscious, vigil*, lucid*, coscien*, sveglio, orient*, avpu, gcs, cs, cooperat*, collaborant*, sopor*, letharg*, unresponsive, drows*]}
+respiratory rate: {q: "Respiratory rate: under 12 bradypneic, 12-20 eupneic, over 20 breaths/min tachypneic", cues: [rr, fr, rf, respiratory rate, frequenza respiratoria, eupn*, tachypn*, tachipn*, bradypn*, bradipn*, breaths/min, apm, atti/min]}
+body temperature: {q: "Body temperature: under 35 hypothermic, 35-37.5 normothermic, over 37.5 Celsius hyperthermic", cues: [t, tc, temp*, tepid*, fever*, febbr*, febril*, afebril*, apiret*, apyret*, euthermic, eutermic*, normotherm*, hypertherm*, hypotherm*, ipoterm*, iperterm*, pyrexi*]}
+heart rate: {q: "Heart rate: under 60 bradycardic, 60-100 normocardic, over 100 bpm tachycardic", cues: [hr, fc, heart rate, frequenza cardiaca, bpm, tachycard*, tachicard*, bradycard*, bradicard*, normocard*, pulse rate, pulse]}
+blood pressure: {q: "Blood pressure: systolic under 90 hypotensive, 90-139 normotensive, 140 or diastolic 90 and over hypertensive", cues: [bp, pa, pao, abp, blood pressure, pressione arteriosa, mmhg, mm/hg, hypotens*, ipotens*, normotens*, ipotes*, normotes*]}
+presence of respiratory distress: {q: "Laboured breathing or respiratory distress, current or past", cues: [respiratory distress, distress respiratorio, distress, accessory muscle*, muscoli accessori, laboured, labored, retractions, tirage, polypnea, orthopn*, ortopn*, increased work of breathing]}
+carotid sinus massage: {q: "Result of the carotid sinus massage", cues: [carotid sinus, seno carotideo, msc, carotid massage]}
+supine-to-standing systolic blood pressure test: {q: "Orthostatic blood pressure test result", cues: [orthostat*, ortostat*, supine-to-standing, clino-orto*, clino/orto*, schellong, standing bp]}
+blood in the stool: {q: "Blood in the stool, melena, or result of digital rectal examination for blood", cues: [melena, melaena, hematochez*, ematochez*, rectorrhag*, rettorrag*, rectal exam*, esplorazione rettale, dre, blood in the stool, blood in stool*, sangue nelle feci, proctorr*, occult blood, enterorrag*]}
+chest pain: {q: "Chest pain", cues: [chest pain, thoracic pain, dolore toracic*, toracalgi*, chest tightness, angina, precordial*, pain in the chest, retrosternal*]}
+head or other districts trauma: {q: "Trauma to the head or another body part", cues: [trauma*, tce, fractur*, frattur*, contus*, wound*, ferita, laceration*, injur*, impact*, hematoma, ematoma]}
+tongue bite: {q: "Tongue biting during the episode", cues: [tongue bit*, bit* tongue, bit his tongue, bit her tongue, morsus, morso, morsicatura, lingua]}
+spo2: {q: "Oxygen saturation measured", cues: [spo2, sao2, so2, sat, sato2, saturation, saturazione, satura, sat.o2, sat o2, o2 sat]}
+agitation: {q: "Patient is agitated; 'calm' or 'not agitated' means n", cues: [agitat*, agitaz*, aggressiv*, restless*, calm, tranquill*, irrequiet*]}
+foreign body in the airways: {q: "Foreign body obstructing the airways; 'airways clear/patent' means n", cues: [airway*, vie aeree, foreign body, corpo estraneo, chok*, 'a:', patent, pervie, soffocament*]}
+improvement of dyspnea: {q: "Dyspnea improved during the stay", cues: [improve* dyspn*, improvement, improved, miglior*, less dyspn*, breathing better, regression of dyspn*]}
+presence of dyspnea: {q: "Shortness of breath; 'eupneic' or 'no dyspnea' means n", cues: [dyspn*, dispn*, shortness of breath, breathless*, sob, eupn*, affanno, difficulty breathing, difficolta respirator*]}
+dementia: {q: "Diagnosis of dementia or major cognitive impairment", cues: [dement*, demenz*, alzheimer*, cognitive impairment, cognitive decline, decadimento cognitiv*, deterioramento cognitiv*, deterioramento cerebrale]}
+general condition deterioration: {q: "General condition is worsening or poor", cues: [deteriorat*, decadimento, worsening, peggior*, poor general condition*, general condition*, condizioni generali, scadute, scadent*, malaise, asthen*, asteni*, decline]}
+ab ingestis pneumonia: {q: "Aspiration (ab ingestis) pneumonia", cues: [ab ingestis, aspiration, inhalation pneumon*, inalazione, ab-ingestis]}
+further seizures in the ed: {q: "Another seizure happened in the emergency department", cues: [further seizure*, another seizure, second seizure, new seizure, seizure*, nuova crisi, ulterior* crisi, seconda crisi]}
+improvement of patient’s conditions: {q: "Patient's condition improved during the stay", cues: [improve*, improvement, miglior*, symptoms resolved, regression, benefit, beneficio, resolution, better, risoluzione, asintomatic*]}
+neurologist consultation: {q: "A neurologist was consulted", cues: [neurolog* consult*, neurologist*, consulenza neurolog*, neurologo, neurological evaluation, neurological consult*, valutazione neurolog*, visita neurolog*]}
+"ecg, any abnormality": {q: "ECG shows an abnormality; normal ECG or sinus rhythm without alterations means n", cues: [ecg, ekg, electrocardiogra*, elettrocardiogra*, sinus rhythm, ritmo sinusale, rs, qrs, st elevation, bbsx, bbdx, lbbb, rbbb]}
+"ecg monitoring, any abnormality": {q: "Continuous ECG monitoring or Holter shows an abnormality", cues: [ecg monitor*, monitoraggio ecg, monitoraggio, telemetr*, holter, cardiac monitor*, monitor]}
+"eeg, any abnormality": {q: "Electroencephalogram (EEG) shows an abnormality", cues: [eeg, electroencephalogra*, elettroencefalogra*]}
+ph: {q: "Blood gas pH measured", cues: [ph, abg, ega, blood gas*, emogas*]}
+pa02: {q: "Arterial oxygen partial pressure (pO2) measured", cues: [pa02, pao2, po2, p02, abg, ega, blood gas*, emogas*]}
+pac02: {q: "Arterial carbon dioxide partial pressure (pCO2) measured", cues: [pac02, paco2, pco2, pc02, abg, ega, blood gas*, emogas*]}
+hc03-: {q: "Bicarbonate (HCO3) measured", cues: [hc03*, hco3*, bicarbonat*, abg, ega, emogas*]}
+lactates: {q: "Lactate measured", cues: [lactat*, lac, lattat*, lact, lat]}
+hemoglobin: {q: "Haemoglobin measured", cues: [hb, hgb, hemoglobin, haemoglobin, emoglobina, cbc, emocromo, blood count]}
+platelets: {q: "Platelet count measured", cues: [plt, platelet*, piastrin*, plts, pts]}
+leukocytes: {q: "White blood cell count measured", cues: [wbc, gb, leukocyt*, leucocit*, white blood cell*, globuli bianchi]}
+c-reactive protein: {q: "C-reactive protein (CRP) measured", cues: [crp, pcr*, c-reactive, proteina c reattiva]}
+blood sodium: {q: "Blood sodium measured", cues: [na, na+, sodium, sodio, sodiemia, natremia, iponatr*, hyponatr*, hypernatr*, electrolyte*, elettroliti]}
+blood potassium: {q: "Blood potassium measured", cues: [k, k+, potassium, potassio, potassiemia, kaliemia, hypokal*, hyperkal*, ipokal*, iperkal*, electrolyte*, elettroliti]}
+blood glucose: {q: "Blood glucose measured", cues: [glucose, glicemi*, glycemi*, glycaemi*, blood sugar, hgt, dtx, stick, destrostix]}
+creatinine: {q: "Creatinine measured", cues: [creat*, crea, cr, crs, creatinin*]}
+transaminases: {q: "Transaminases (AST, ALT, GOT, GPT) measured", cues: [ast, alt, got, gpt, transaminas*, liver enzymes]}
+inr: {q: "INR measured", cues: [inr, pt/inr, pt inr, coagulation, coagulazione]}
+troponin: {q: "Troponin measured", cues: [troponin*, tnt, tni, hstnt, tn, trop, tnths, hs-tnt]}
+bnp or nt-pro-bnp: {q: "BNP or NT-proBNP measured", cues: [bnp, nt-probnp, probnp, nt-pro-bnp, pro-bnp, ntprobnp]}
+d-dimer: {q: "D-dimer measured", cues: [d-dimer*, ddimer*, d dimer*, d-dimero, dimero]}
+blood calcium: {q: "Blood calcium measured", cues: [calcium, calcemia, calcio, ca++, hypercalc*, hypocalc*, ipercalc*, ipocalc*]}
+serum creatinine kinase: {q: "Creatine kinase (CK, CPK) measured", cues: [ck, cpk, creatine kinase, creatinchinasi, ck-mb, ckmb, myoglobin, mioglobina]}
+blood alcohol: {q: "Blood alcohol level measured", cues: [alcohol level, blood alcohol, alcolemia, etanolemia, etilemia, ethanol, bac]}
+blood drug dosage: {q: "Blood level of a drug measured", cues: [drug level*, drug dosage, dosaggio, digoxinemia, digossinemia, blood level*, plasma level*, valproatemia, litiemia]}
+urine drug test: {q: "Urine drug screening performed", cues: [urine drug, urine tox*, tossicologic* urin*, tox screen, toxicolog*, drug screen*, drug test, tossicologic*]}
+sars-cov-2 swab test: {q: "Result of the SARS-CoV-2 swab test", cues: [swab*, tampon*, antigen*, molecular*, sars*, covid*, naso-phar*, tnf]}
+"thoracic ultrasound, any abnormalities": {q: "Chest or lung ultrasound shows an abnormality (B-lines, effusion)", cues: [thoracic ultrasound, chest ultrasound, lung ultrasound, eco torace, ecografia toracica, b-lines, b lines, linee b, lung sliding, sliding, pocus, fast, ecofast, e-fast, ultrasound]}
+"chest rx, any abnormalities": {q: "Chest X-ray shows an abnormality; normal or negative X-ray means n", cues: [chest x-ray*, chest xray*, chest rx, rx chest, cxr, rx torace, rx del torace, x-ray*, chest radiogra*, rx, radiogra*]}
+"gastroscopy , any abnormalities": {q: "Gastroscopy shows an abnormality", cues: [gastroscop*, egds, egd, esophagogastro*, esofagogastro*, endoscop*]}
+"brain ct scan, any abnormality": {q: "Brain CT shows an acute abnormality; negative or not significant means n", cues: [brain ct, ct brain, head ct, ct head, ct of the brain, cranial ct, ct skull, tc encefalo, tc cranio, tc capo, tac encefalo, tac cranio, cerebral ct]}
+"brain mri, any abnormality": {q: "Brain MRI shows an abnormality", cues: [mri, rmn, rm encefalo, rm, brain mri, magnetic resonance, risonanza]}
+"cardiac ultrasound, any abnormality": {q: "Echocardiogram shows an abnormality; preserved function without alterations means n", cues: [echocardio*, ecocardio*, cardiac ultrasound, eco cuore, heart ultrasound, ef, fe, ejection fraction, frazione di eiezione, pericardial, pericardic*, bedside echo*, echo, eco, tte, ventric*]}
+"chest ct scan, any abnormality": {q: "Chest CT shows an abnormality", cues: [chest ct, ct chest, thoracic ct, ct thorax, ct angio*, angio ct, angio-ct, angio-tc, angio tc, tc torace, tac torace, angiotc, hrct, ct scan]}
+"pulmonary scintigraphy, any abnormality": {q: "Lung scintigraphy shows an abnormality", cues: [scintigra*, v/q, perfusion scan]}
+"abdomen ct scan, any abnormality": {q: "Abdominal CT shows an abnormality", cues: [abdomen ct, abdominal ct, ct abdom*, ct scan, tc addome, tac addome, ct of the abdomen]}
+"compression ultrasound (cus), any abnormality": {q: "Leg vein compression ultrasound shows an abnormality such as deep vein thrombosis", cues: [cus, compression ultrasound, doppler, ecocolordoppler, ecodoppler, venous ultrasound, dvt, tvp, deep vein, trombosi venosa]}
+performance of thoracentesis: {q: "Thoracentesis was performed", cues: [thoracent*, toracent*, thoracocent*, pleural tap, chest drain*, drenaggio toracic*]}
+administration of diuretics: {q: "Diuretics given in the emergency department", cues: [diuretic*, lasix, furosemid*, luvion, canrenon*, kanrenol, torasemid*]}
+administration of steroids: {q: "Steroids given in the emergency department", cues: [steroid*, cortison*, corticoster*, prednison*, methylprednisol*, metilprednisol*, solumedrol, solu-medrol, urbason, dexameth*, desametason*, soldesam, hydrocortison*, idrocortison*, flebocortid, betameth*, betametason*, bentelan, urbason, deltacortene, medrol]}
+administration of bronchodilators: {q: "Bronchodilators given in the emergency department", cues: [bronchodil*, broncodil*, salbutamol*, ventolin, broncovaleas, ipratropi*, atem, breva, aerosol*, nebuli*, clenil, inhaler*]}
+administration of oxygen/ventilation: {q: "Oxygen therapy or ventilation given", cues: [oxygen therapy, oxygen, ossigeno, o2, nasal cannula*, naso-can*, occhialini, venturi, vm, mask, maschera, reservoir, cpap, niv, bipap, intubat*, ventilat*, ventilaz*, lpm, l/min, lt/min, hfnc]}
+blood transfusions: {q: "Blood transfusion given", cues: [transfus*, trasfus*, emazie, ec, red blood cell unit*, packed red, units of blood, erc]}
+administration of fluids: {q: "Intravenous fluids given", cues: [fluid*, liquidi, saline, sf, fisiologica, sol fis*, ringer*, hydrat*, idrataz*, crystalloid*, cristalloid*, infus*, bolus, electrolytic*, reidrat*, nacl, ns]}
+heart failure: {q: "Diagnosis of acute heart failure at this visit", cues: [heart failure, cardiac failure, scompenso cardiac*, scompenso, decompensat*, cardiac decompens*]}
+pneumonia: {q: "Diagnosis of pneumonia at this visit", cues: [pneumon*, polmonit*, consolidation*, consolidament*, addensament*, bronchopneum*, broncopolmonit*, infiltrat*]}
+copd exacerbation: {q: "Diagnosis of COPD exacerbation at this visit", cues: [copd, bpco, exacerbat*, riacutizz*, flare-up of copd]}
+acute pulmonary edema: {q: "Diagnosis of acute pulmonary oedema", cues: [pulmonary edema, pulmonary oedema, edema polmonare, epa, ape, lung edema]}
+asthma exacerbation: {q: "Diagnosis of asthma attack or exacerbation", cues: [asthma*, asma*, asmatic*, status asthmaticus]}
+respiratory failure: {q: "Diagnosis of acute respiratory failure", cues: [respiratory failure, respiratory insufficiency, insufficienza respiratoria, ira, irc, hypoxem*, ipossiem*, hypoxi*, ipossi*]}
+intoxication: {q: "Intoxication, poisoning or overdose", cues: [intoxic*, intossic*, poison*, avvelen*, overdose, ingest*, ingestione, ebbrezza, abuse of]}
+covid 19: {q: "Covid-19 infection", cues: [covid*, sars-cov*, sars cov*, sarscov*, coronavirus]}
+influenza and various infections: {q: "Influenza or another infection", cues: [influenz*, flu, infect*, infezion*, sepsis, sepsi, septic*, uti, ivu, bronchit*, viral, virale, abscess*, ascesso, cellulit*, cystitis, cistite, erysipel*, erisipel*]}
+pneumothorax: {q: "Pneumothorax", cues: [pneumothora*, pneumotorac*, pnx, ptx]}
+situational syncope: {q: "Syncope triggered by a situation such as coughing or urinating", cues: [syncop*, sincop*, situational, situazional*, vasovagal*, vaso-vagal*, vagal*]}
+epilepsy / epileptic seizure: {q: "Diagnosis of epileptic seizure at this visit", cues: [epilep*, epiless*, seizure*, crisi comizial*, comizial*, convuls*, crisi epilett*]}
+pulmonary embolism: {q: "Pulmonary embolism", cues: [pulmonary embol*, embolia polmonare, pe, ep, tep, embol*, thromboembol*, tromboembol*]}
+arrhythmia: {q: "Cardiac arrhythmia such as atrial fibrillation", cues: [arrhythm*, aritmi*, atrial fib*, fibrillaz*, fa, af, afib, flutter, svt, tpsv, tachyarrhythm*, tachiaritm*, av block, bav, extrasystol*, extrasistol*]}
+cardiac tamponade: {q: "Cardiac tamponade", cues: [tamponade, tamponamento, pericardial effusion, versamento pericardico]}
+aortic dissection: {q: "Aortic dissection", cues: [aortic dissection, dissezione, dissection, dissecazione]}
+acute coronary syndrome: {q: "Acute coronary syndrome or acute myocardial infarction at this visit", cues: [acute coronary, sca, acs, stemi, nstemi, myocardial infarct*, ima, infarto, sindrome coronarica]}
+hemorrhage: {q: "Bleeding or haemorrhage", cues: [hemorrh*, haemorrh*, emorrag*, bleed*, sanguin*, hematoma, ematoma, hematemesis, ematemesi, epistax*, epistass*, melena, hematuria, ematuria, esa, rectorrhag*, rettorrag*]}
+severe anemia: {q: "Severe anaemia", cues: [anemi*, anaemi*, hb, hgb]}
+concussive head trauma: {q: "Head trauma with concussion or loss of consciousness", cues: [concuss*, commotiv*, commozion*, head trauma, head injur*, trauma cranic*, tce]}
