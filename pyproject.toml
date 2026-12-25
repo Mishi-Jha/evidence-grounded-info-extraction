@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crf-extraction"
+version = "0.1.0"
+description = "Evidence-grounded clinical information extraction for the CRF 2026 shared task"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "faiss-cpu>=1.8",
+  "huggingface-hub>=0.24",
+  "numpy>=1.26",
+  "pandas>=2.0",
+  "pyarrow>=14",
+  "pydantic>=2.6",
+  "pyyaml>=6.0",
+  "scikit-learn>=1.3",
+  "sentence-transformers>=3.0",
+  "torch>=2.2",
+  "transformers>=4.51",  # first release with Qwen3
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-xdist>=3"]
+
+[project.scripts]
+crf = "crf_extraction.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = [
+  "data: needs the downloaded shared-task data (run `crf download`)",
+  "model: loads a real Hugging Face model (slow)",
+]

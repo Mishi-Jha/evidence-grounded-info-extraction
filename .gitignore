@@ -1,0 +1,30 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# datasets and anything derived from clinical text
+/data/
+*.parquet
+*.jsonl
+*.faiss
+/outputs/
+# models
+/models/
+*.safetensors
+*.gguf
+# python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+build/
+dist/
+# editor / assistant
+.vscode/
+.idea/
+.claude/
