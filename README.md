@@ -65,6 +65,26 @@ Macro-F1 as in the organisers' script, English development split.
 | All `unknown` (no LLM) | 80 | 41.9 |
 | Vital-sign rules only (no LLM) | 80 | 51.8 |
 
+Pilot of the proposed system with Qwen3-0.6B on the **first 10** English development notes:
+
+| Stage | Macro-F1 | Precision, known values | Recall, known values |
+|---|---|---|---|
+| All `unknown` (no LLM) | 33.6 | – | – |
+| Vital-sign rules only (no LLM) | 51.7 | 0.94 | 0.23 |
+| Raw model output | 38.5 | 0.25 | 0.31 |
+| + validation | 54.8 | 0.46 | 0.49 |
+| + abstention + validation | 48.3 | 0.44 | 0.37 |
+
+What this shows, and what it does not:
+
+* Validation is what helps most here; the raw 0.6B model is weaker than the rules alone.
+* The gap between the full system and the rules (54.8 vs 51.7) is too small for 10 notes to
+  support a claim.
+* Abstention lowered the score: its threshold was tuned on 8 notes per fold, and this small
+  model is poorly calibrated (calibration error 0.33–0.53).
+* The baseline was only checked end to end on a few items. It has no score yet, so there is no
+  baseline-versus-proposed result. That comparison needs the Qwen3-8B configs on a GPU.
+
 For reference, the paper reports 47.0 (English) and 53.9 (Italian) for its Qwen3-8B baseline on the
 **test** split, so those numbers are not directly comparable with this table.
 
