@@ -1,0 +1,4 @@
+# Proposed system with the paper's model. Needs a GPU with about 18 GB of memory.
+name: proposed_qwen3_8b
+approach: evidence_grounded
+llm: {model_name: Qwen/Qwen3-8B}

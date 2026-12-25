@@ -1,0 +1,3 @@
+# Floor: predicts "unknown" everywhere. No model needed.
+name: all_unknown
+approach: all_unknown

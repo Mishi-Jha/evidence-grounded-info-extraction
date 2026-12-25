@@ -1,0 +1,4 @@
+# Proposed system with a mid-sized model that still runs on a laptop CPU.
+name: proposed_qwen3_1.7b
+approach: evidence_grounded
+llm: {model_name: Qwen/Qwen3-1.7B}

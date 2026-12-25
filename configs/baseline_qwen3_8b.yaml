@@ -1,0 +1,5 @@
+# The paper's baseline. Needs a GPU with about 18 GB of memory.
+name: baseline_qwen3_8b
+approach: baseline
+llm: {model_name: Qwen/Qwen3-8B}
+baseline: {shots: 2}

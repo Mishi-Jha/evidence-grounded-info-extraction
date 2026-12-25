@@ -1,0 +1,4 @@
+# CPU-sized version of the paper's baseline. Not comparable with the published scores.
+name: baseline_qwen3_0.6b
+approach: baseline
+llm: {model_name: Qwen/Qwen3-0.6B}

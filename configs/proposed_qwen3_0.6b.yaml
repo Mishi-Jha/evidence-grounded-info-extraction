@@ -1,0 +1,4 @@
+# CPU-sized version of the proposed system.
+name: proposed_qwen3_0.6b
+approach: evidence_grounded
+llm: {model_name: Qwen/Qwen3-0.6B}
