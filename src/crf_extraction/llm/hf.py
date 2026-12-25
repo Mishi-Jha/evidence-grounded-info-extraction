@@ -15,8 +15,11 @@ from crf_extraction.llm.base import Message
 class LLMConfig(BaseModel):
     model_name: str = "Qwen/Qwen3-8B"
     revision: str | None = None
+    # "auto" = the checkpoint's dtype on GPU, but float32 on CPU: laptop CPUs without native
+    # bfloat16 were measured to be about three times slower with it.
     dtype: str = "auto"
     device: str | None = None  # None = CUDA when available
+    cpu_threads: int | None = None
 
 
 class HFBackend:
@@ -29,9 +32,12 @@ class HFBackend:
     def __init__(self, config: LLMConfig):
         self.config = config
         self.device = config.device or ("cuda" if torch.cuda.is_available() else "cpu")
+        if config.cpu_threads and self.device == "cpu":
+            torch.set_num_threads(config.cpu_threads)
+        dtype = "float32" if config.dtype == "auto" and self.device == "cpu" else config.dtype
         self.tokenizer = AutoTokenizer.from_pretrained(config.model_name, revision=config.revision)
         self.model = AutoModelForCausalLM.from_pretrained(
-            config.model_name, revision=config.revision, dtype=config.dtype
+            config.model_name, revision=config.revision, dtype=dtype
         ).to(self.device)
         self.model.eval()
         self._ids: list[int] = []
