@@ -44,8 +44,12 @@ after each stage, next to two controls that use no LLM.
 | Config | Hardware |
 |---|---|
 | `baseline_qwen3_8b`, `proposed_qwen3_8b` | GPU with about 18 GB of memory; the paper's model |
+| `baseline_qwen3_8b_4bit`, `proposed_qwen3_8b_4bit` | 16 GB CUDA GPU, such as the free Colab T4; needs `pip install -e ".[gpu4bit]"` |
 | `proposed_qwen3_1.7b` | CPU, slow |
 | `baseline_qwen3_0.6b`, `proposed_qwen3_0.6b` | CPU, for development |
+
+No GPU? Run the Qwen3-8B configs in Colab:
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Mishi-Jha/evidence-grounded-info-extraction/blob/main/notebooks/colab_qwen3_8b.ipynb)
 
 Full protocol for test results, once the configuration is frozen:
 
@@ -102,6 +106,7 @@ src/crf_extraction/
   validation.py             checks against the note
   evaluation/               official metric, diagnostics, submission file
   runner.py, cli.py         resumable runs and command line
+notebooks/                  Colab notebook for the Qwen3-8B runs
 tests/
 ```
 
