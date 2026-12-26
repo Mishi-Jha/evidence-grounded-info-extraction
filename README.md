@@ -41,6 +41,12 @@ crf evaluate --config configs/proposed_qwen3_0.6b.yaml --split development --lan
 `run` can be interrupted and continues where it stopped. `evaluate` prints the official metric
 after each stage, next to two controls that use no LLM.
 
+To compare a finished proposed run with a finished baseline run on the same notes:
+
+```bash
+crf compare --config configs/proposed_qwen3_8b_4bit.yaml --baseline configs/baseline_qwen3_8b_4bit.yaml
+```
+
 | Config | Hardware |
 |---|---|
 | `baseline_qwen3_8b`, `proposed_qwen3_8b` | GPU with about 18 GB of memory; the paper's model |
@@ -62,32 +68,29 @@ crf submit --config configs/proposed_qwen3_8b.yaml --split test --threshold <val
 
 ## Results
 
-Macro-F1 as in the organisers' script, English development split.
+Full write-up: [project report (PDF)](docs/report/Evidence_Grounded_Clinical_IE_Report.pdf).
 
-| System | Notes | Macro-F1 |
-|---|---|---|
-| All `unknown` (no LLM) | 80 | 41.9 |
-| Vital-sign rules only (no LLM) | 80 | 51.8 |
+Macro-F1 as in the organisers' script, all 80 English development notes, Qwen3-8B with 4-bit weights:
 
-Pilot of the proposed system with Qwen3-0.6B on the **first 10** English development notes:
-
-| Stage | Macro-F1 | Precision, known values | Recall, known values |
+| System | Macro-F1 | Precision, known values | Recall, known values |
 |---|---|---|---|
-| All `unknown` (no LLM) | 33.6 | – | – |
-| Vital-sign rules only (no LLM) | 51.7 | 0.94 | 0.23 |
-| Raw model output | 38.5 | 0.25 | 0.31 |
-| + validation | 54.8 | 0.46 | 0.49 |
-| + abstention + validation | 48.3 | 0.44 | 0.37 |
+| All `unknown` (no LLM) | 41.9 | – | 0.000 |
+| Baseline | 48.1 | 0.317 | 0.805 |
+| Vital-sign rules only (no LLM) | 51.8 | 0.922 | 0.148 |
+| Proposed: raw model output | 52.2 | 0.300 | 0.840 |
+| + validation | 53.5 | 0.311 | 0.852 |
+| + abstention | 55.1 | 0.326 | 0.835 |
+| **+ abstention + validation** | **56.6** | **0.339** | **0.850** |
 
 What this shows, and what it does not:
 
-* Validation is what helps most here; the raw 0.6B model is weaker than the rules alone.
-* The gap between the full system and the rules (54.8 vs 51.7) is too small for 10 notes to
-  support a claim.
-* Abstention lowered the score: its threshold was tuned on 8 notes per fold, and this small
-  model is poorly calibrated (calibration error 0.33–0.53).
-* The baseline was only checked end to end on a few items. It has no score yet, so there is no
-  baseline-versus-proposed result. That comparison needs the Qwen3-8B configs on a GPU.
+* The full system is 8.5 points above the baseline, but the baseline did not get the vital-sign
+  rules. Without any post-processing the gap is 4.1 points. `crf compare` gives both systems the
+  rules and adds 95% paired bootstrap intervals; that result is not reported yet.
+* The rules alone beat the baseline, and the full system is 4.8 points above them.
+* Precision is low: about two of three filled-in values are wrong. The probabilities are also
+  overconfident (calibration error 0.66).
+* These are development scores in English. The test split and Italian have not been scored.
 
 For reference, the paper reports 47.0 (English) and 53.9 (Italian) for its Qwen3-8B baseline on the
 **test** split, so those numbers are not directly comparable with this table.
@@ -106,6 +109,7 @@ src/crf_extraction/
   validation.py             checks against the note
   evaluation/               official metric, diagnostics, submission file
   runner.py, cli.py         resumable runs and command line
+docs/                       design decisions and the project report
 notebooks/                  Colab notebook for the Qwen3-8B runs
 tests/
 ```
