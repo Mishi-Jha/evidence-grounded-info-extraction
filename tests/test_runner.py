@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -83,6 +84,14 @@ def test_changed_config_is_refused(tmp_path):
     store.check_config(ExperimentConfig(name="a", approach="all_unknown"))
     with pytest.raises(ValueError, match="other settings"):
         store.check_config(ExperimentConfig(name="a", approach="baseline"))
+
+
+def test_config_saved_before_an_option_existed_still_resumes(tmp_path):
+    config = ExperimentConfig(name="a", approach="all_unknown")
+    old = config.model_dump()
+    del old["llm"]["load_in_4bit"]
+    (tmp_path / "config.json").write_text(json.dumps(old), encoding="utf-8")
+    RunStore(tmp_path).check_config(config)
 
 
 def test_config_files_are_valid():

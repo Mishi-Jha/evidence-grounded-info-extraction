@@ -55,7 +55,8 @@ class RunStore:
         """Refuse to resume a run whose settings changed: results would be mixed."""
         self.directory.mkdir(parents=True, exist_ok=True)
         saved, current = self.directory / "config.json", config.model_dump_json(indent=2)
-        if saved.exists() and saved.read_text(encoding="utf-8") != current:
+        # Compare parsed settings, so options added later (with defaults) do not block a resume.
+        if saved.exists() and ExperimentConfig(**json.loads(saved.read_text("utf-8"))) != config:
             raise ValueError(f"{self.directory} holds a run with other settings; rename the config")
         saved.write_text(current, encoding="utf-8")
 

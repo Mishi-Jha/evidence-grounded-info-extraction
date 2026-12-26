@@ -7,7 +7,7 @@ from collections.abc import Sequence
 
 import torch
 from pydantic import BaseModel
-from transformers import AutoModelForCausalLM, AutoTokenizer, DynamicCache
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, DynamicCache
 
 from crf_extraction.llm.base import Message
 
@@ -20,6 +20,28 @@ class LLMConfig(BaseModel):
     dtype: str = "auto"
     device: str | None = None  # None = CUDA when available
     cpu_threads: int | None = None
+    # 4-bit NF4 weights (CUDA only, needs the "gpu4bit" extra): fits Qwen3-8B on a 16 GB GPU.
+    load_in_4bit: bool = False
+
+
+def model_kwargs(config: LLMConfig, device: str) -> dict:
+    """Arguments for ``from_pretrained`` that depend on precision and device."""
+    if config.load_in_4bit:
+        if not device.startswith("cuda"):
+            raise ValueError("load_in_4bit needs a CUDA GPU")
+        # The T4 only emulates bfloat16, which is slow; use float16 there.
+        native_bf16 = torch.cuda.is_bf16_supported(including_emulation=False)
+        compute = torch.bfloat16 if native_bf16 else torch.float16
+        quantization = BitsAndBytesConfig(
+            load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=compute
+        )
+        return {
+            "dtype": compute,
+            "quantization_config": quantization,
+            "device_map": {"": device},
+        }
+    dtype = "float32" if config.dtype == "auto" and device == "cpu" else config.dtype
+    return {"dtype": dtype}
 
 
 class HFBackend:
@@ -34,11 +56,12 @@ class HFBackend:
         self.device = config.device or ("cuda" if torch.cuda.is_available() else "cpu")
         if config.cpu_threads and self.device == "cpu":
             torch.set_num_threads(config.cpu_threads)
-        dtype = "float32" if config.dtype == "auto" and self.device == "cpu" else config.dtype
         self.tokenizer = AutoTokenizer.from_pretrained(config.model_name, revision=config.revision)
         self.model = AutoModelForCausalLM.from_pretrained(
-            config.model_name, revision=config.revision, dtype=dtype
-        ).to(self.device)
+            config.model_name, revision=config.revision, **model_kwargs(config, self.device)
+        )
+        if not config.load_in_4bit:  # quantised weights are already placed by device_map
+            self.model.to(self.device)
         self.model.eval()
         self._ids: list[int] = []
         self._cache = DynamicCache()

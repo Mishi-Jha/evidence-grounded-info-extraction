@@ -3,7 +3,7 @@ import torch
 from transformers import Qwen3Config, Qwen3ForCausalLM
 
 from crf_extraction.llm.base import ScriptedBackend
-from crf_extraction.llm.hf import HFBackend, LLMConfig
+from crf_extraction.llm.hf import HFBackend, LLMConfig, model_kwargs
 
 
 class CharTokenizer:
@@ -77,6 +77,19 @@ def test_generate_matches_uncached_greedy(backend):
                 break
             new.append(t)
     assert text == " ".join(map(str, new))
+
+
+def test_precision_per_device(monkeypatch):
+    assert model_kwargs(LLMConfig(), "cpu") == {"dtype": "float32"}
+    assert model_kwargs(LLMConfig(), "cuda") == {"dtype": "auto"}
+    four_bit = LLMConfig(load_in_4bit=True)
+    with pytest.raises(ValueError, match="CUDA"):
+        model_kwargs(four_bit, "cpu")
+    for native, dtype in ((True, torch.bfloat16), (False, torch.float16)):
+        monkeypatch.setattr(torch.cuda, "is_bf16_supported", lambda including_emulation, n=native: n)
+        got = model_kwargs(four_bit, "cuda")
+        assert got["dtype"] == got["quantization_config"].bnb_4bit_compute_dtype == dtype
+        assert got["quantization_config"].load_in_4bit and got["device_map"] == {"": "cuda"}
 
 
 def test_scripted_backend_normalises():

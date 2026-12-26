@@ -1,0 +1,5 @@
+# 4-bit weights, for 16 GB GPUs such as the free Colab T4. Scores can differ slightly from
+# full precision, so compare only runs that use the same precision.
+name: proposed_qwen3_8b_4bit
+approach: evidence_grounded
+llm: {model_name: Qwen/Qwen3-8B, load_in_4bit: true}
