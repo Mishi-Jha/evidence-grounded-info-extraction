@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Evidence-Grounded Clinical Information Extraction: Project Report</title>
+<style>
+@page { size: A4; margin: 20mm 20mm 18mm;
+  @bottom-center { content: counter(page) " / " counter(pages); font: 9pt Calibri, Arial, sans-serif; color: #666; } }
+body { font: 10.5pt/1.45 Calibri, Arial, sans-serif; color: #1a1a19; margin: 0; }
+h1 { font-size: 20pt; line-height: 1.2; margin: 0 0 4pt; }
+h2 { font-size: 13.5pt; margin: 16pt 0 5pt; break-after: avoid; }
+p { margin: 0 0 7pt; } ul, ol { margin: 0 0 8pt; padding-left: 16pt; } li { margin-bottom: 3pt; }
+.by { color: #555; margin-bottom: 12pt; }
+.summary { border-top: 1.5pt solid #2a78d6; border-bottom: .5pt solid #bbb; padding: 8pt 0 2pt; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 10pt; font-size: 9.5pt; break-inside: avoid; }
+caption, figcaption { text-align: left; font-size: 9.5pt; font-weight: 600; margin-bottom: 4pt; break-after: avoid; }
+th { text-align: left; border-bottom: 1pt solid #444; padding: 3pt 6pt 3pt 0; }
+td { border-bottom: .4pt solid #ccc; padding: 3pt 6pt 3pt 0; vertical-align: top; }
+.n { text-align: right; font-variant-numeric: tabular-nums; } .best td { font-weight: 700; }
+figure { margin: 6pt 0 10pt; break-inside: avoid; } svg { width: 100%; height: auto; display: block; }
+svg text { font-family: Calibri, Arial, sans-serif; fill: #1a1a19; }
+a { color: #1c5cab; text-decoration: none; } .refs li { font-size: 9.5pt; }
+code { font: 9pt Consolas, monospace; }
+</style>
+</head>
+<body>
+<h1>Evidence-Grounded Clinical Information Extraction</h1>
+<p class="by">Mishi Jha &middot; December 2026 &middot;
+Code: <a href="https://github.com/Mishi-Jha/evidence-grounded-info-extraction">github.com/Mishi-Jha/evidence-grounded-info-extraction</a></p>
+
+<div class="summary">
+<p><b>Summary.</b> This project fills a 134-item clinical Case Report Form (CRF) from emergency-department
+notes, using the data of the CRF 2026 shared task. Each value the system fills in points to the passage of the
+note it was taken from, and the system can answer <i>unknown</i> when support is weak. On the 80 English development notes, with
+the same 4-bit Qwen3-8B model, the full system scores <b>56.6</b> macro-F1, against <b>48.1</b> for a
+reimplementation of the shared-task baseline, which did not get the vital-sign rules used by the full system.
+Those rules alone, with no language model, score 51.8, so the full system is 4.8 points above them. Precision on filled-in values is still low, at 0.34:
+the system finds most of the information but fills in too many items.</p>
+</div>
+
+<h2>1. The task</h2>
+<p>The shared task (Ferrazzi et al., 2026) asks a system to read a note about a patient and choose one value from
+a fixed list for each of 134 items, such as <i>heart rate: tachycardic</i> or <i>chest pain: n</i>. Notes come in English and
+Italian, with 10 training, 80 development and 200 test notes per language. Two properties make it difficult:</p>
+<ul>
+<li><b>Most items are not mentioned.</b> About 95% of the correct answers are <i>unknown</i>. A language model
+that is asked about every item tends to find an answer where there is none.</li>
+<li><b>An unsupported value is costly.</b> In a clinical form, a reader must be able to check where a value came
+from.</li>
+</ul>
+<p>The official score is macro-F1 computed over the labels in each note and then averaged over notes. Answering
+<i>unknown</i> everywhere already scores 41.9 on English development, so results only make sense next to such
+simple references.</p>
+
+<h2>2. Method</h2>
+<table>
+<caption>Table 1. The two systems compared</caption>
+<tr><th></th><th>Baseline (from the shared-task paper)</th><th>Proposed system</th></tr>
+<tr><td>Model input</td><td>Whole note and two worked examples</td><td>Up to three retrieved passages for the item</td></tr>
+<tr><td>Model questions per note</td><td>134</td><td>About 24&ndash;30 items (measured on training notes)</td></tr>
+<tr><td>Answer</td><td>Free text, then parsed</td><td>Chosen from the valid values by probability</td></tr>
+<tr><td>Evidence</td><td>None</td><td>Exact position in the note</td></tr>
+<tr><td>Uncertainty and checks</td><td>Valid value only</td><td>Abstention, then rule-based validation</td></tr>
+</table>
+<p>The proposed system works in five steps:</p>
+<ol>
+<li><b>Preprocessing.</b> The note is split into short passages without changing its text, so that every quote
+can be checked character by character.</li>
+<li><b>Evidence retrieval.</b> For each item, multilingual sentence embeddings (searched with FAISS) and a list of English
+and Italian cue words select passages. If nothing relevant is found, the item stays <i>unknown</i> and the model
+is not called.</li>
+<li><b>Structured extraction.</b> Qwen3-8B chooses the number of the supporting passage and one valid value.
+Both are chosen from closed lists, so the answer always parses and a quote cannot be invented.</li>
+<li><b>Uncertainty handling.</b> A value is kept only if its probability reaches a threshold. On the development
+set, the threshold for each note was tuned only on other notes (five-fold cross-fitting).</li>
+<li><b>Validation.</b> The quote must exist in the note, a laboratory item must have a reported result, and
+four vital signs (blood pressure, heart rate, respiratory rate, temperature) are categorised from their numbers
+with standard adult cut-offs.</li>
+</ol>
+
+<h2>3. Results</h2>
+<p>All results use the 80 English development notes. Both systems ran on a Colab GPU with 4-bit weights. &ldquo;Known&rdquo; means any value other than
+<i>unknown</i>.</p>
+<figure>
+<figcaption>Figure 1. Macro-F1 of the full system and the three references</figcaption>
+<svg viewBox="0 0 640 158" role="img" aria-label="Bar chart: always unknown 41.9, baseline 48.1, vital-sign rules 51.8, proposed system 56.6">
+<line x1="190" y1="6" x2="190" y2="134" stroke="#888" stroke-width="1"/>
+<g font-size="13">
+<text x="180" y="26" text-anchor="end">Always unknown (no model)</text><path d="M190 12h247.4a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H190z" fill="#a9a8a2"/><text x="449" y="26">41.9</text>
+<text x="180" y="58" text-anchor="end">Baseline, Qwen3-8B</text><path d="M190 44h284.6a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H190z" fill="#a9a8a2"/><text x="486" y="58">48.1</text>
+<text x="180" y="90" text-anchor="end">Vital-sign rules (no model)</text><path d="M190 76h306.8a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H190z" fill="#a9a8a2"/><text x="508" y="90">51.8</text>
+<text x="180" y="122" text-anchor="end" font-weight="700">Proposed, Qwen3-8B</text><path d="M190 108h335.6a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H190z" fill="#2a78d6"/><text x="537" y="122" font-weight="700">56.6</text>
+</g>
+<text x="190" y="152" font-size="11" fill="#555">Macro-F1; bars start at 0</text>
+</svg>
+</figure>
+<table>
+<caption>Table 2. Effect of each stage</caption>
+<tr><th>System and stage</th><th class="n">Macro-F1</th><th class="n">Precision, known</th><th class="n">Recall, known</th><th class="n">F1, known</th></tr>
+<tr><td>Always <i>unknown</i>, no model</td><td class="n">41.9</td><td class="n">&ndash;</td><td class="n">0.000</td><td class="n">0.000</td></tr>
+<tr><td>Vital-sign rules only, no model</td><td class="n">51.8</td><td class="n">0.922</td><td class="n">0.148</td><td class="n">0.255</td></tr>
+<tr><td>Baseline</td><td class="n">48.1</td><td class="n">0.317</td><td class="n">0.805</td><td class="n">0.454</td></tr>
+<tr><td>Proposed: model output only</td><td class="n">52.2</td><td class="n">0.300</td><td class="n">0.840</td><td class="n">0.443</td></tr>
+<tr><td>Proposed: with validation</td><td class="n">53.5</td><td class="n">0.311</td><td class="n">0.852</td><td class="n">0.456</td></tr>
+<tr><td>Proposed: with abstention</td><td class="n">55.1</td><td class="n">0.326</td><td class="n">0.835</td><td class="n">0.469</td></tr>
+<tr class="best"><td>Proposed: with abstention and validation</td><td class="n">56.6</td><td class="n">0.339</td><td class="n">0.850</td><td class="n">0.484</td></tr>
+</table>
+<ul>
+<li><b>Retrieval and structured extraction account for about half of the gain.</b> Before any abstention or validation, the proposed system is 4.1 points
+above the baseline. Its F1 on known values is slightly lower at this stage (0.443 against 0.454), so the
+advantage appears in the per-note official score, not in every measure.</li>
+<li><b>Abstention adds 2.9 points and validation a further 1.5.</b> With both, the system is also ahead on
+F1 for known values (0.484 against 0.454).</li>
+<li><b>Rules alone beat the baseline.</b> They cover only four items but are right 92% of the time. A model that fills in
+many wrong values loses more than it gains under this metric.</li>
+<li><b>Filling in too much is the main weakness.</b> About two of every three values the system fills in are wrong,
+either because the item should be <i>unknown</i> or because the value is wrong.</li>
+<li><b>The probabilities are overconfident.</b> The calibration error is 0.66 on a scale from 0 to 1. The probabilities help to
+rank answers, as the gain from abstention shows, but they should not be read as real chances of being correct.</li>
+</ul>
+
+<h2>4. Limitations</h2>
+<ul>
+<li><b>The baseline did not receive the vital-sign rules.</b> The final 8.5-point gap therefore includes the effect of
+those rules. The 4.1-point gap in model output does not. A comparison in which both systems use the rules, with 95%
+bootstrap intervals, is implemented in the code but its result is not included here.</li>
+<li><b>No confidence intervals are reported,</b> so the differences on 80 notes should be read with care.</li>
+<li><b>These are development scores.</b> Three development notes and the lists of distinct development and test labels
+were seen while the data was being explored. Cue words traceable to them were removed. The test set has not been
+scored.</li>
+<li><b>The scores cannot be compared directly with the shared-task ranking.</b> The paper reports 47.0 for its
+baseline on the English test set. This project used development notes and 4-bit weights, and chose
+the two worked examples itself because the paper does not say how they were selected.</li>
+<li><b>Laboratory labels are ambiguous in the release.</b> The paper defines the label as <i>measured</i>, while the
+released files contain the reported result. The scores here follow the paper&rsquo;s definition.</li>
+<li><b>Every filled-in value has a quote from the note, but a quote is not proof.</b> It shows where the
+value came from, not that the value is right.</li>
+<li><b>Italian is supported but has not been evaluated with Qwen3-8B.</b></li>
+</ul>
+
+<h2>5. Next steps</h2>
+<ol>
+<li>Compare both systems with the same vital-sign rules and report confidence intervals.</li>
+<li>Study the wrongly filled items by type, then add a second check that asks whether the chosen passage really
+supports the value.</li>
+<li>Calibrate the probabilities, so that abstention can be stricter where the model is overconfident.</li>
+<li>Freeze the configuration and run the English and Italian test sets once.</li>
+</ol>
+
+<h2>6. Reproducing the work</h2>
+<p>The project is written in Python with Hugging Face Transformers, Sentence Transformers, FAISS, Pydantic and
+scikit-learn. Runs can be interrupted and resumed, and the automated tests include a check that the metric
+matches the organisers&rsquo; scoring script. The repository has a Colab notebook for the Qwen3-8B runs. Clinical notes and model outputs are
+not stored in the repository; the data is downloaded from its official source. This is research code and not a medical device.</p>
+
+<h2>References</h2>
+<ul class="refs">
+<li>Ferrazzi, Ghosh, Lavelli, Magnini (2026). <i>Overview of the CRF 2026 Shared Task on Clinical Case Report Forms
+Filling.</i> CL4Health 2026. <a href="https://aclanthology.org/2026.cl4health-1.22/">aclanthology.org/2026.cl4health-1.22</a></li>
+<li>Yang et al. (2025). <i>Qwen3 Technical Report.</i> <a href="https://arxiv.org/abs/2505.09388">arXiv:2505.09388</a></li>
+</ul>
+</body>
+</html>
