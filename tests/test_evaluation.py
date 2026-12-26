@@ -118,3 +118,17 @@ def test_parity_with_official_scorer(data_dir, official_items, lang):
     want = official.Scorer("unknown", lang).calculate_score(reference, submission)
     got = evaluate(notes, preds, official_items, view="literal").macro_f1
     assert 0.3 < got < 1 and got == pytest.approx(want, abs=1e-12)
+
+
+def test_paired_bootstrap():
+    from crf_extraction.evaluation.metrics import paired_bootstrap
+
+    same = paired_bootstrap([0.5, 0.7], [0.5, 0.7])
+    assert (same.difference, same.ci_low, same.ci_high, same.better, same.worse) == (0, 0, 0, 0, 0)
+    # Constant advantage: no uncertainty. Mixed signs: the interval contains zero.
+    shifted = paired_bootstrap([0.6, 0.8, 0.4], [0.5, 0.7, 0.3])
+    assert shifted.ci_low == pytest.approx(0.1) and shifted.ci_high == pytest.approx(0.1)
+    mixed = paired_bootstrap([1, 0, 1, 0], [0, 1, 0, 1])
+    assert mixed.ci_low < 0 < mixed.ci_high and (mixed.better, mixed.worse) == (2, 2)
+    with pytest.raises(ValueError):
+        paired_bootstrap([1.0], [1.0, 0.5])

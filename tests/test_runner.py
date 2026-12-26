@@ -13,8 +13,8 @@ from crf_extraction.llm.base import ScriptedBackend
 from crf_extraction.postprocess import PostprocessConfig
 from crf_extraction.retrieval.embedder import HashingEmbedder
 from crf_extraction.retrieval.retriever import EvidenceRetriever, RetrievalConfig
-from crf_extraction.runner import RunStore, Scorer
-from crf_extraction.schema import ClinicalNote, CRFItem
+from crf_extraction.runner import RunStore, Scorer, compare
+from crf_extraction.schema import ClinicalNote, CRFItem, ItemPrediction, NotePrediction
 
 ITEMS = [
     CRFItem(name="heart rate", options=("bradycardic", "normocardic", "tachycardic", "unknown")),
@@ -76,6 +76,39 @@ def test_postprocessing_stages_improve_the_scripted_run(tmp_path, extractor):
     assert scorer.report(PostprocessConfig(threshold=0.7)).macro_f1 == 1
     assert scorer.tune() == 0.9
     assert rows["+ abstention + validation"].grounded_rate == 1
+
+
+def baseline_run(value="bradycardic"):
+    """Baseline-style output: values without evidence or probabilities, always wrong on heart rate."""
+    return [
+        NotePrediction(
+            document_id=n.document_id,
+            predictions=[
+                ItemPrediction(item="heart rate", value=value),
+                ItemPrediction(item="spo2", value="measured"),
+                ItemPrediction(item="chest pain"),
+            ],
+        )
+        for n in NOTES
+    ]
+
+
+def test_baseline_gets_the_vital_rules_but_no_grounding_check():
+    rows = Scorer(NOTES, baseline_run(), ITEMS).ablation()
+    assert list(rows)[-2:] == ["raw model output", "+ vital rules"]
+    assert rows["raw model output"].macro_f1 < 1
+    # Heart rate is corrected; "measured" survives although the baseline quotes no evidence.
+    assert rows["+ vital rules"].macro_f1 == 1
+
+
+def test_compare_pairs_matching_stages(tmp_path, extractor):
+    store = RunStore(tmp_path)
+    store.run(extractor, NOTES)
+    proposed = Scorer(NOTES, store.predictions(NOTES, ITEMS), ITEMS).ablation()
+    baseline = Scorer(NOTES, baseline_run(), ITEMS).ablation()
+    result = compare(proposed, baseline)["full vs baseline + vital rules"]
+    expected = proposed["+ abstention + validation"].macro_f1 - baseline["+ vital rules"].macro_f1
+    assert result.difference == pytest.approx(expected)
 
 
 def test_changed_config_is_refused(tmp_path):

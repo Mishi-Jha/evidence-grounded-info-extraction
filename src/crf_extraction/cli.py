@@ -1,4 +1,4 @@
-"""Command line: ``crf download | run | evaluate | tune | submit``."""
+"""Command line: ``crf download | run | evaluate | compare | tune | submit``."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from crf_extraction.data import loader
 from crf_extraction.evaluation.metrics import Report
 from crf_extraction.evaluation.submission import write_submission
 from crf_extraction.postprocess import PostprocessConfig
-from crf_extraction.runner import RunStore, Scorer, build_extractor
+from crf_extraction.runner import RunStore, Scorer, build_extractor, compare
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -25,6 +25,7 @@ def _parser() -> argparse.ArgumentParser:
     for name, text in {
         "run": "extract predictions (resumes an interrupted run)",
         "evaluate": "score a finished run, stage by stage",
+        "compare": "paired comparison of a finished proposed run with a baseline run",
         "tune": "choose the abstention threshold on this split",
         "submit": "write the official submission file and ZIP",
     }.items():
@@ -35,6 +36,8 @@ def _parser() -> argparse.ArgumentParser:
         p.add_argument("--limit", type=int, help="only the first N notes")
         if name in ("evaluate", "submit"):
             p.add_argument("--threshold", type=float, help="fixed abstention threshold (from `tune`)")
+        if name == "compare":
+            p.add_argument("--baseline", required=True, help="config of the baseline run")
         if name != "run":
             p.add_argument("--view", choices=["normalized", "literal"], default="normalized")
     return parser
@@ -88,6 +91,24 @@ def main(argv: list[str] | None = None) -> int:
     scorer = Scorer(notes, store.predictions(notes, items), items, args.view)
     if args.command == "tune":
         print(f"threshold {scorer.tune()} (tuned on {len(notes)} {args.split} notes)")
+        return 0
+    if args.command == "compare":
+        other = ExperimentConfig.load(args.baseline)
+        if (config.approach, other.approach) != ("evidence_grounded", "baseline") or len(notes) < 2:
+            raise SystemExit("compare needs a proposed --config, a --baseline config and 2+ notes")
+        other_store = RunStore(Path(args.output_dir) / other.name / store.directory.name)
+        reference = Scorer(notes, other_store.predictions(notes, items), items, args.view)
+        results = compare(scorer.ablation(), reference.ablation())
+        print(f"{config.name} vs {other.name} | {len(notes)} notes | macro-F1 points, 95% paired bootstrap")
+        for name, c in results.items():
+            print(
+                f"{name:<32}{100 * c.difference:>+6.1f}  [{100 * c.ci_low:+.1f}, {100 * c.ci_high:+.1f}]"
+                f"  better/worse on {c.better}/{c.worse} notes"
+            )
+        out = store.directory / f"comparison_{args.view}.json"
+        out.write_text(
+            json.dumps({k: c.model_dump() for k, c in results.items()}, indent=2), encoding="utf-8"
+        )
         return 0
     fixed = PostprocessConfig(threshold=args.threshold)
     if args.command == "submit":

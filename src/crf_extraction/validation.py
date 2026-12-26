@@ -87,27 +87,35 @@ def measurement_text(text: str, knowledge: ItemKnowledge) -> str | None:
     return None
 
 
+def apply_vital_rule(prediction: ItemPrediction, item: CRFItem, note: str) -> ItemPrediction | None:
+    """Prediction with the category computed from the note's number; None if no rule applies."""
+    vital = vital_from_number(item.name, segment_note(note)) if item.name in _VITALS else None
+    if vital is None:
+        return None
+    value, segment = vital
+    if value == prediction.value:
+        return prediction
+    return prediction.model_copy(
+        update={
+            "value": value,
+            "evidence_quote": segment.text,
+            "evidence_start": segment.start,
+            "evidence_end": segment.end,
+            "confidence": None,  # the model's probability no longer applies
+            "flags": [*prediction.flags, "range_rule"],
+        }
+    )
+
+
 def validate(
     prediction: ItemPrediction, item: CRFItem, knowledge: ItemKnowledge, note: str
 ) -> ItemPrediction:
     if prediction.value not in item.options:
         return prediction.rejected("invalid_option")
 
-    vital = vital_from_number(item.name, segment_note(note)) if item.name in _VITALS else None
-    if vital:
-        value, segment = vital
-        if value == prediction.value:
-            return prediction
-        return prediction.model_copy(
-            update={
-                "value": value,
-                "evidence_quote": segment.text,
-                "evidence_start": segment.start,
-                "evidence_end": segment.end,
-                "confidence": None,  # the model's probability no longer applies
-                "flags": [*prediction.flags, "range_rule"],
-            }
-        )
+    ruled = apply_vital_rule(prediction, item, note)
+    if ruled is not None:
+        return ruled
     if prediction.value not in item.known_options:
         return prediction
 

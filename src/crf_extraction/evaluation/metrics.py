@@ -14,6 +14,7 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Literal
 
+import numpy as np
 from pydantic import BaseModel
 from sklearn.metrics import f1_score
 
@@ -57,6 +58,7 @@ class Counts(BaseModel):
 class Report(BaseModel):
     notes: int
     macro_f1: float  # official metric
+    note_scores: list[float]  # one macro-F1 per note, for paired comparisons
     known_precision: float
     known_recall: float
     known_f1: float
@@ -64,6 +66,34 @@ class Report(BaseModel):
     grounded_rate: float | None  # share of known predictions with an exact note span
     calibration_error: float | None
     by_kind: dict[str, dict[str, float]]
+
+
+class Comparison(BaseModel):
+    """Paired difference between two systems on the same notes (positive = first is better)."""
+
+    difference: float
+    ci_low: float
+    ci_high: float
+    better: int
+    worse: int
+
+
+def paired_bootstrap(
+    first: list[float], second: list[float], resamples: int = 10_000, seed: int = 0
+) -> Comparison:
+    """95% percentile interval of the mean difference, resampling notes with replacement."""
+    if len(first) != len(second) or not first:
+        raise ValueError(f"cannot pair {len(first)} with {len(second)} note scores")
+    diff = np.asarray(first) - np.asarray(second)
+    picks = np.random.default_rng(seed).integers(len(diff), size=(resamples, len(diff)))
+    low, high = np.percentile(diff[picks].mean(axis=1), [2.5, 97.5])
+    return Comparison(
+        difference=float(diff.mean()),
+        ci_low=float(low),
+        ci_high=float(high),
+        better=int((diff > 1e-12).sum()),
+        worse=int((diff < -1e-12).sum()),
+    )
 
 
 def submitted_value(prediction: ItemPrediction, view: LabelView) -> str:
@@ -125,6 +155,7 @@ def evaluate(
     return Report(
         notes=len(notes),
         macro_f1=sum(scores) / len(scores),
+        note_scores=scores,
         known_precision=total.precision,
         known_recall=total.recall,
         known_f1=total.f1,

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from crf_extraction.config import ExperimentConfig
 from crf_extraction.evaluation.metrics import (
-    LabelView, Report, aligned_labels, evaluate, note_macro_f1,
+    Comparison, LabelView, Report, aligned_labels, evaluate, note_macro_f1, paired_bootstrap,
 )
 from crf_extraction.extraction.base import Extractor
 from crf_extraction.postprocess import PostprocessConfig, finalize
@@ -180,9 +180,22 @@ class Scorer:
         rows["control: vital rules, no LLM"] = self._control(PostprocessConfig())
         rows["raw model output"] = self.report(off)
         if not any(p.probabilities for n in self.raw for p in n.predictions):
-            return rows  # baseline: no probabilities or evidence to post-process
+            # Baseline: no probabilities or evidence, so only the vital-sign rules can apply.
+            rows["+ vital rules"] = self.report(PostprocessConfig(vital_rules_only=True))
+            return rows
         rows["+ validation"] = self.report(PostprocessConfig())
         if len(self.notes) >= 2:
             rows["+ abstention"] = self.report(off, self.cross_fitted(validated=False))
             rows["+ abstention + validation"] = self.report(PostprocessConfig(), self.cross_fitted())
         return rows
+
+
+def compare(proposed: dict[str, Report], baseline: dict[str, Report]) -> dict[str, Comparison]:
+    """Paired comparisons at matching stages, given two results of :meth:`Scorer.ablation`."""
+    full = proposed["+ abstention + validation"]
+    pairs = {
+        "raw vs raw": (proposed["raw model output"], baseline["raw model output"]),
+        "full vs baseline + vital rules": (full, baseline["+ vital rules"]),
+        "full vs vital rules, no LLM": (full, proposed["control: vital rules, no LLM"]),
+    }
+    return {name: paired_bootstrap(a.note_scores, b.note_scores) for name, (a, b) in pairs.items()}
